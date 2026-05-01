@@ -50,10 +50,12 @@ public class MainPage extends BasePage {
         openTab(bunsTab, "Булки");
     }
 
+    @Step("Проверить видимость кнопки 'Оформить заказ'")
     public boolean isPlaceOrderButtonVisible() {
         return isVisible(placeOrderButton);
     }
 
+    @Step("Получить текст активной вкладки конструктора")
     public String getCurrentTabText() {
         return getText(currentTab);
     }

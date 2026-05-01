@@ -38,6 +38,7 @@ public class RegisterPage extends BasePage {
         click(loginLink);
     }
 
+    @Step("Получить текст ошибки некорректного пароля")
     public String getInvalidPasswordMessage() {
         return getText(invalidPasswordMessage);
     }

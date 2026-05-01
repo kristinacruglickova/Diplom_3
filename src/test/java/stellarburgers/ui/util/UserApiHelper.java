@@ -1,5 +1,8 @@
 package stellarburgers.ui.util;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import io.qameta.allure.Step;
 import stellarburgers.ui.model.UserCredentials;
 
 import java.io.IOException;
@@ -8,6 +11,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -17,26 +21,24 @@ public class UserApiHelper {
     private static final Pattern ACCESS_TOKEN_PATTERN = Pattern.compile("\"accessToken\"\\s*:\\s*\"([^\"]+)\"");
 
     private final HttpClient client = HttpClient.newHttpClient();
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
+    @Step("Создать пользователя через API")
     public String createUser(UserCredentials user) {
-        String body = "{"
-                + "\"email\":\"" + escape(user.getEmail()) + "\","
-                + "\"password\":\"" + escape(user.getPassword()) + "\","
-                + "\"name\":\"" + escape(user.getName()) + "\""
-                + "}";
-
+        String body = serialize(user);
         return sendAndExtractToken("/api/auth/register", "POST", body, null);
     }
 
+    @Step("Выполнить логин пользователя через API")
     public String login(UserCredentials user) {
-        String body = "{"
-                + "\"email\":\"" + escape(user.getEmail()) + "\","
-                + "\"password\":\"" + escape(user.getPassword()) + "\""
-                + "}";
-
+        String body = serialize(Map.of(
+                "email", user.getEmail(),
+                "password", user.getPassword()
+        ));
         return sendAndExtractToken("/api/auth/login", "POST", body, null);
     }
 
+    @Step("Удалить пользователя через API")
     public void deleteUser(String accessToken) {
         if (accessToken == null) {
             return;
@@ -77,7 +79,11 @@ public class UserApiHelper {
         }
     }
 
-    private String escape(String value) {
-        return value.replace("\\", "\\\\").replace("\"", "\\\"");
+    private String serialize(Object payload) {
+        try {
+            return objectMapper.writeValueAsString(payload);
+        } catch (JsonProcessingException exception) {
+            throw new IllegalStateException("Не удалось сериализовать тело запроса", exception);
+        }
     }
 }

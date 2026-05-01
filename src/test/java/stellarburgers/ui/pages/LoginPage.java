@@ -41,6 +41,7 @@ public class LoginPage extends BasePage {
         click(forgotPasswordLink);
     }
 
+    @Step("Проверить видимость кнопки 'Войти'")
     public boolean isLoginButtonVisible() {
         return isVisible(submitButton);
     }
